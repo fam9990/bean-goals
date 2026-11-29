@@ -224,13 +224,13 @@
          the chip at the top; leave "" to hide the chip.
          ================================================================ */
       var CONFIG = {
-        ytSubs: 1031,
+        ytSubs: 1030,
         ytSubsGoal: 1100,
-        kick: 20,
+        kick: 23,
         kickGoal: 25,
-        twitch: 322,
+        twitch: 324,
         twitchGoal: 350,
-        watch: 1443,
+        watch: 1458,
         watchGoal: 4000,
         lastFollower: ""
       };
@@ -363,10 +363,25 @@
             return res.json();
           })
           .then(function (data) {
-            var n = null;
-            if (typeof data.followers_count === "number") n = data.followers_count;
-            else if (typeof data.followersCount === "number") n = data.followersCount;
-            if (n !== null) setCount("kick", n);
+            var raw = (data.followers_count != null ? data.followers_count : data.followersCount);
+            var n = Number(raw);
+            if (raw != null && !isNaN(n)) setCount("kick", n);
+          })
+          .catch(function () {
+            /* Fetch failed — CONFIG numbers stay on screen. */
+          });
+      }
+
+      /* ---------- Live Twitch follower count (every 60 seconds) ---------- */
+      function checkTwitch() {
+        fetch("https://decapi.me/twitch/followcount/ajea_bean")
+          .then(function (res) {
+            if (!res.ok) throw new Error("Twitch count " + res.status);
+            return res.text();
+          })
+          .then(function (txt) {
+            var n = parseInt(txt, 10);
+            if (!isNaN(n)) setCount("twitch", n);
           })
           .catch(function () {
             /* Fetch failed — CONFIG numbers stay on screen. */
@@ -376,6 +391,8 @@
       renderAll();
       checkKick();
       setInterval(checkKick, 60000);
+      checkTwitch();
+      setInterval(checkTwitch, 60000);
     </script>
   </body>
 </html>
