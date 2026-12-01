@@ -75,7 +75,7 @@
     document.getElementById(slides[cur]).classList.remove('on');
     cur = (cur + 1) % slides.length;
     document.getElementById(slides[cur]).classList.add('on');
-  }, 10000);
+  }, 15000);
 
   function loadCounts() {
     fetch('https://abacus.jasoncameron.dev/get/ajeabean-rogue/clicks')
