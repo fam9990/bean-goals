@@ -86,7 +86,7 @@
   // xPercent -50 pins the bar's middle to the screen middle,
   // so it stays centered by itself while it grows.
   gsap.set('#bar', { xPercent: -50 });
-  var tl = gsap.timeline({ repeat: -1, repeatDelay: 20, defaults: { ease: 'power3.out' } });
+  var tl = gsap.timeline({ repeat: -1, repeatDelay: 4.3, defaults: { ease: 'power3.out' } });
 
   // --- Motto 1: bar pops up small, grows as the letters type, hold, bar goes away ---
   tl.fromTo('#bar', { y: 140, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5 }, 0);
@@ -100,13 +100,13 @@
   tl.set('#cursor1', { animation: '', opacity: 0 }, 4.9);
   tl.set('#bar', { width: 76 }, 4.9);
 
-  // --- Motto 2: same thing, bar grows bigger for the long motto ---
-  tl.to('#bar', { y: 0, opacity: 1, duration: 0.5 }, 8.2);
-  tl.set('#line2', { opacity: 1 }, 8.75);
-  tl.to(type2, { n: MOTTO2.length, duration: 3.29, ease: 'none', onUpdate: draw2 }, 8.85);
-  tl.to('#bar', { width: W2, duration: 3.29, ease: 'none' }, 8.85);
-  tl.set('#cursor2', { animation: 'none', opacity: 0 }, 12.6);
-  tl.to('#bar', { y: 140, opacity: 0, duration: 0.45, ease: 'power3.in' }, 15.2);
+  // --- Motto 2: same thing, starts at the 10 second mark ---
+  tl.to('#bar', { y: 0, opacity: 1, duration: 0.5 }, 10.0);
+  tl.set('#line2', { opacity: 1 }, 10.55);
+  tl.to(type2, { n: MOTTO2.length, duration: 3.29, ease: 'none', onUpdate: draw2 }, 10.65);
+  tl.to('#bar', { width: W2, duration: 3.29, ease: 'none' }, 10.65);
+  tl.set('#cursor2', { animation: 'none', opacity: 0 }, 14.4);
+  tl.to('#bar', { y: 140, opacity: 0, duration: 0.45, ease: 'power3.in' }, 15.0);
   tl.set('#line2', { opacity: 0 }, 15.7);
   tl.call(function () { type2.n = 0; draw2(); }, null, 15.7);
   tl.set('#cursor2', { animation: '', opacity: 0 }, 15.7);
