@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <link rel="icon" href="data:," />
+    <title>Stream Goals Overlay — Clean</title>
+    <style>
+      * { box-sizing: border-box; }
+
+      html, body {
+        margin: 0;
+        padding: 0;
+        background: transparent;
+        overflow: hidden;
+      }
+
+      body {
+        font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      /* ============ WIDGET ============ */
+      .widget {
+        position: fixed;
+        top: 12px;
+        left: 14px;
+        width: min(660px, calc(100vw - 28px));
+      }
+
+      .card {
+        background: #0d1017;
+        border-radius: 18px;
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      }
+
+      /* ============ LAST FOLLOWER CHIP ============ */
+      .last-follower {
+        display: none;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 10px 18px;
+        margin-bottom: 10px;
+      }
+      .last-follower.show { display: flex; }
+      .last-follower .lf-label {
+        color: #ffc400;
+        font-size: 14px;
+        font-weight: 800;
+        letter-spacing: 1.5px;
+        white-space: nowrap;
+      }
+      .last-follower .lf-name {
+        color: #ffffff;
+        font-size: 19px;
+        font-weight: 700;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      /* ============ SLIDE STAGE ============ */
+      .stage {
+        position: relative;
+        height: 118px;
+      }
+      .slide {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 16px 20px;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.8s ease;
+      }
+      .slide.active {
+        opacity: 1;
+        pointer-events: auto;
+      }
+      .tile {
+        flex: 0 0 auto;
+        width: 64px;
+        height: 64px;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .tile svg { display: block; }
+      .tile .kick-k {
+        color: #000000;
+        font-size: 36px;
+        font-weight: 900;
+        line-height: 1;
+      }
+      .slide-main { flex: 1 1 auto; min-width: 0; }
+      .slide-label {
+        color: #9aa3af;
+        font-size: 14px;
+        font-weight: 700;
+        letter-spacing: 1.5px;
+        white-space: nowrap;
+      }
+      .slide-count {
+        color: #ffffff;
+        font-size: 38px;
+        font-weight: 800;
+        line-height: 1.1;
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+      }
+      .track {
+        margin-top: 8px;
+        height: 8px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.14);
+        overflow: hidden;
+      }
+      .fill {
+        height: 100%;
+        width: 0%;
+        border-radius: 999px;
+        transition: width 0.8s ease;
+      }
+      .slide-sub {
+        margin-top: 7px;
+        color: #9aa3af;
+        font-size: 13px;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+
+      .bg-youtube { background: #ff2e2e; }
+      .bg-kick    { background: #53fc18; }
+      .bg-twitch  { background: #9146ff; }
+      .bg-watch   { background: #ff8a00; }
+
+      /* ============ NEW FOLLOWER / SUB POP ============ */
+      .pop {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        background: #0d1017;
+        border-radius: 18px;
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.35s ease;
+        z-index: 5;
+      }
+      .pop.show { opacity: 1; }
+      .pop-main {
+        color: #ffffff;
+        font-size: 32px;
+        font-weight: 900;
+        letter-spacing: 1px;
+        line-height: 1.05;
+      }
+      .pop-platform {
+        font-size: 19px;
+        font-weight: 800;
+        letter-spacing: 2px;
+      }
+
+      @media (max-width: 640px) {
+        .stage { height: 96px; }
+        .slide { padding: 12px 14px; gap: 12px; }
+        .tile { width: 48px; height: 48px; border-radius: 11px; }
+        .tile .kick-k { font-size: 27px; }
+        .slide-label { font-size: 11px; }
+        .slide-count { font-size: 26px; }
+        .slide-sub { font-size: 11px; }
+        .pop-main { font-size: 22px; }
+        .pop-platform { font-size: 14px; }
+        .last-follower .lf-label { font-size: 12px; }
+        .last-follower .lf-name { font-size: 15px; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .slide, .pop, .fill { transition-duration: 0.01s; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="widget" id="widget">
+      <!-- Last follower chip (hidden until a name is set in CONFIG) -->
+      <div class="card last-follower" id="lastFollower">
+        <span class="lf-label">LAST FOLLOWER</span>
+        <span class="lf-name" id="lastFollowerName"></span>
+      </div>
+
+      <!-- Rotating goal slides -->
+      <div class="stage" id="stage">
+        <div class="card slide" data-platform="youtube">
+          <div class="tile bg-youtube">
+            <svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="#ffffff"/></svg>
+          </div>
+          <div class="slide-main">
+            <div class="slide-label">YOUTUBE SUB GOAL</div>
+            <div class="slide-count" data-count></div>
+            <div class="track"><div class="fill bg-youtube" data-fill></div></div>
+            <div class="slide-sub" data-sub></div>
+          </div>
+        </div>
+
+        <div class="card slide" data-platform="twitch">
+          <div class="tile bg-twitch">
+            <svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-6l-4 4v-4H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z" fill="#ffffff"/><circle cx="8.5" cy="8.5" r="1.3" fill="#9146ff"/><circle cx="12.5" cy="8.5" r="1.3" fill="#9146ff"/><circle cx="16.5" cy="8.5" r="1.3" fill="#9146ff"/></svg>
+          </div>
+          <div class="slide-main">
+            <div class="slide-label">TWITCH FOLLOW GOAL</div>
+            <div class="slide-count" data-count></div>
+            <div class="track"><div class="fill bg-twitch" data-fill></div></div>
+            <div class="slide-sub" data-sub></div>
+          </div>
+        </div>
+
+        <div class="card slide" data-platform="kick">
+          <div class="tile bg-kick"><span class="kick-k">K</span></div>
+          <div class="slide-main">
+            <div class="slide-label">KICK FOLLOW GOAL</div>
+            <div class="slide-count" data-count></div>
+            <div class="track"><div class="fill bg-kick" data-fill></div></div>
+            <div class="slide-sub" data-sub></div>
+          </div>
+        </div>
+
+        <div class="card slide" data-platform="watch">
+          <div class="tile bg-watch">
+            <svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="#ffffff" stroke-width="2.4"/><path d="M12 7v5l3.5 2" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"/></svg>
+          </div>
+          <div class="slide-main">
+            <div class="slide-label">YOUTUBE WATCH HOURS</div>
+            <div class="slide-count" data-count></div>
+            <div class="track"><div class="fill bg-watch" data-fill></div></div>
+            <div class="slide-sub" data-sub></div>
+          </div>
+        </div>
+
+        <!-- Pop flash when a count goes up -->
+        <div class="pop" id="pop" aria-hidden="true">
+          <div class="pop-main" id="popMain">NEW FOLLOWER!</div>
+          <div class="pop-platform" id="popPlatform">KICK</div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      /* ================================================================
+         CONFIG — edit these numbers to update the overlay.
+         Counts are the current totals. Goals are the targets.
+         lastFollower: put the newest follower's name here to show
+         the chip at the top; leave "" to hide the chip.
+         ================================================================ */
+      var CONFIG = {
+        ytSubs: 1032,
+        ytSubsGoal: 1100,
+        kick: 23,
+        kickGoal: 25,
+        twitch: 326,
+        twitchGoal: 350,
+        watch: 1665,
+        watchGoal: 4000,
+        lastFollower: ""
+      };
+
+      var PLATFORMS = {
+        youtube: { countKey: "ytSubs", goalKey: "ytSubsGoal", name: "YOUTUBE", color: "#ff2e2e", popText: "NEW SUB!" },
+        kick:    { countKey: "kick",   goalKey: "kickGoal",   name: "KICK",    color: "#53fc18", popText: "NEW FOLLOWER!" },
+        twitch:  { countKey: "twitch", goalKey: "twitchGoal", name: "TWITCH",  color: "#a76aff", popText: "NEW FOLLOWER!" },
+        watch:   { countKey: "watch",  goalKey: "watchGoal",  name: "YOUTUBE", color: "#ffaa00", popText: "NEW WATCH HOURS!" }
+      };
+
+      var state = {
+        ytSubs: CONFIG.ytSubs,
+        kick: CONFIG.kick,
+        twitch: CONFIG.twitch,
+        watch: CONFIG.watch
+      };
+
+      function fmt(n) {
+        return Number(n).toLocaleString("en-US");
+      }
+
+      function renderSlide(platform) {
+        var meta = PLATFORMS[platform];
+        var slide = document.querySelector('.slide[data-platform="' + platform + '"]');
+        if (!slide) return;
+        var count = state[meta.countKey];
+        var goal = CONFIG[meta.goalKey];
+        slide.querySelector("[data-count]").textContent = fmt(count) + " / " + fmt(goal);
+        var pct = goal > 0 ? Math.min(100, (count / goal) * 100) : 0;
+        slide.querySelector("[data-fill]").style.width = pct + "%";
+        var left = Math.max(0, goal - count);
+        slide.querySelector("[data-sub]").textContent =
+          Math.round(pct) + "% there - " + fmt(left) + " to go";
+      }
+
+      function renderAll() {
+        Object.keys(PLATFORMS).forEach(renderSlide);
+      }
+
+      /* ---------- Last follower chip (live feed) ---------- */
+      var lfEl = document.getElementById("lastFollower");
+      var lfNameEl = document.getElementById("lastFollowerName");
+      var lfLabelEl = lfEl.querySelector(".lf-label");
+      var LF_COLORS = { twitch: "#a76aff", kick: "#53fc18", youtube: "#ff0000" };
+
+      function showLastFollower(name, platform) {
+        var n = (name || "").trim();
+        if (!n) { lfEl.classList.remove("show"); return; }
+        lfNameEl.textContent = n;
+        var c = LF_COLORS[platform] || "#ffc400";
+        lfLabelEl.style.color = c;
+        lfEl.classList.add("show");
+      }
+
+      (function initLastFollower() {
+        if ((CONFIG.lastFollower || "").trim()) {
+          showLastFollower(CONFIG.lastFollower, "");
+        }
+      })();
+
+      /* Feed: lastfollow.json sits next to this page and holds the
+         newest follow across platforms: {name, platform, at}.
+         Checked every 60 seconds; the newest name takes the chip. */
+      function checkLastFollower() {
+        fetch("lastfollow.json?t=" + Date.now())
+          .then(function (res) {
+            if (!res.ok) throw new Error("lastfollow " + res.status);
+            return res.json();
+          })
+          .then(function (d) {
+            if (d && d.name) showLastFollower(d.name, d.platform);
+          })
+          .catch(function () {
+            /* Feed missing/unreachable — keep whatever is on screen. */
+          });
+      }
+      checkLastFollower();
+      setInterval(checkLastFollower, 60000);
+
+      /* ---------- Slide rotation: one at a time, crossfade ---------- */
+      var slides = Array.prototype.slice.call(document.querySelectorAll(".slide"));
+      var current = 0;
+      var SLIDE_MS = 30000;
+
+      function showSlide(i) {
+        slides.forEach(function (s, idx) {
+          s.classList.toggle("active", idx === i);
+        });
+      }
+      showSlide(0);
+      setInterval(function () {
+        current = (current + 1) % slides.length;
+        showSlide(current);
+      }, SLIDE_MS);
+
+      /* ---------- Pop flash when a count goes up ---------- */
+      var popEl = document.getElementById("pop");
+      var popMain = document.getElementById("popMain");
+      var popPlatform = document.getElementById("popPlatform");
+      var popTimer = null;
+
+      function showPop(platform) {
+        var meta = PLATFORMS[platform];
+        popMain.textContent = meta.popText;
+        popPlatform.textContent = meta.name;
+        popPlatform.style.color = meta.color;
+        popEl.classList.add("show");
+        if (popTimer) clearTimeout(popTimer);
+        popTimer = setTimeout(function () {
+          popEl.classList.remove("show");
+        }, 5000);
+      }
+
+      function setCount(platform, newValue) {
+        var meta = PLATFORMS[platform];
+        var key = meta.countKey;
+        var oldValue = state[key];
+        if (typeof newValue !== "number" || isNaN(newValue)) return;
+        state[key] = newValue;
+        renderSlide(platform);
+        if (newValue > oldValue) {
+          showPop(platform);
+        }
+      }
+
+      /* ---------- Live Kick follower count (every 60 seconds) ---------- */
+      function checkKick() {
+        fetch("https://kick.com/api/v2/channels/unclean-soap")
+          .then(function (res) {
+            if (!res.ok) throw new Error("Kick API " + res.status);
+            return res.json();
+          })
+          .then(function (data) {
+            var raw = (data.followers_count != null ? data.followers_count : data.followersCount);
+            var n = Number(raw);
+            if (raw != null && !isNaN(n)) setCount("kick", n);
+          })
+          .catch(function () {
+            /* Fetch failed — CONFIG numbers stay on screen. */
+          });
+      }
+
+      /* ---------- Live Twitch follower count (every 60 seconds) ---------- */
+      function checkTwitch() {
+        fetch("https://decapi.me/twitch/followcount/ajea_bean")
+          .then(function (res) {
+            if (!res.ok) throw new Error("Twitch count " + res.status);
+            return res.text();
+          })
+          .then(function (txt) {
+            var n = parseInt(txt, 10);
+            if (!isNaN(n)) setCount("twitch", n);
+          })
+          .catch(function () {
+            /* Fetch failed — CONFIG numbers stay on screen. */
+          });
+      }
+
+      renderAll();
+      checkKick();
+      setInterval(checkKick, 60000);
+      checkTwitch();
+      setInterval(checkTwitch, 60000);
+    </script>
+  </body>
+</html>
