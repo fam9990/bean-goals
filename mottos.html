@@ -48,6 +48,7 @@
   <div class="line" id="line1"><span class="typed" id="typed1"></span><span class="cursor" id="cursor1">&#9612;</span></div>
   <div class="line" id="line2"><span class="typed" id="typed2"></span><span class="cursor" id="cursor2">&#9612;</span></div>
   <div class="line" id="line3"><span class="typed" id="typed3"></span><span class="cursor" id="cursor3">&#9612;</span></div>
+  <div class="line" id="line4"><span class="typed" id="typed4"></span><span class="cursor" id="cursor4">&#9612;</span></div>
 </div>
 <script>
 /*!
@@ -69,15 +70,19 @@
   var MOTTO1 = 'DO IT, OR DO IT.';
   var MOTTO2 = 'NOTHING BUT PEACE, LOVE, AND POSITIVITY, TRULY.';
   var MOTTO3 = 'THANK YOU ALL FOR BEING HERE. IT TRULY MEANS THE WORLD.';
+  var MOTTO4 = 'WELCOME TO THE BEAN DIP.';
   var typed1 = document.getElementById('typed1');
   var typed2 = document.getElementById('typed2');
   var typed3 = document.getElementById('typed3');
+  var typed4 = document.getElementById('typed4');
   var type1 = { n: 0 };
   var type2 = { n: 0 };
   var type3 = { n: 0 };
+  var type4 = { n: 0 };
   function draw1() { typed1.textContent = MOTTO1.slice(0, Math.round(type1.n)); }
   function draw2() { typed2.textContent = MOTTO2.slice(0, Math.round(type2.n)); }
   function draw3() { typed3.textContent = MOTTO3.slice(0, Math.round(type3.n)); }
+  function draw4() { typed4.textContent = MOTTO4.slice(0, Math.round(type4.n)); }
 
   // Bar hugs the words: measure each motto, then grow the bar as it types.
   var measure = document.getElementById('measure');
@@ -88,11 +93,12 @@
   var W1 = barWidthFor(MOTTO1);
   var W2 = barWidthFor(MOTTO2);
   var W3 = barWidthFor(MOTTO3);
+  var W4 = barWidthFor(MOTTO4);
 
   // xPercent -50 pins the bar's middle to the screen middle,
   // so it stays centered by itself while it grows.
   gsap.set('#bar', { xPercent: -50 });
-  var tl = gsap.timeline({ repeat: -1, repeatDelay: 2.8, defaults: { ease: 'power3.out' } });
+  var tl = gsap.timeline({ repeat: -1, repeatDelay: 4.8, defaults: { ease: 'power3.out' } });
 
   // --- Motto 1: bar pops up small, grows as the letters type, hold, bar goes away ---
   tl.fromTo('#bar', { y: 140, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5 }, 0);
@@ -130,9 +136,21 @@
   tl.set('#cursor3', { animation: '', opacity: 0 }, 27.2);
   tl.set('#bar', { width: 76 }, 27.2);
 
+  // --- Welcome line: same thing, starts at the 30 second mark ---
+  tl.to('#bar', { y: 0, opacity: 1, duration: 0.5 }, 30.0);
+  tl.set('#line4', { opacity: 1 }, 30.55);
+  tl.to(type4, { n: MOTTO4.length, duration: 1.68, ease: 'none', onUpdate: draw4 }, 30.65);
+  tl.to('#bar', { width: W4, duration: 1.68, ease: 'none' }, 30.65);
+  tl.set('#cursor4', { animation: 'none', opacity: 0 }, 32.8);
+  tl.to('#bar', { y: 140, opacity: 0, duration: 0.45, ease: 'power3.in' }, 34.5);
+  tl.set('#line4', { opacity: 0 }, 35.2);
+  tl.call(function () { type4.n = 0; draw4(); }, null, 35.2);
+  tl.set('#cursor4', { animation: '', opacity: 0 }, 35.2);
+  tl.set('#bar', { width: 76 }, 35.2);
+
   // Test hook: #t=SECONDS freezes the timeline at that second (preview frames only).
   var m = location.hash.match(/t=([\d.]+)/);
-  if (m) { tl.pause(parseFloat(m[1])); draw1(); draw2(); draw3(); }
+  if (m) { tl.pause(parseFloat(m[1])); draw1(); draw2(); draw3(); draw4(); }
 </script>
 </body>
 </html>
