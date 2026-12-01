@@ -28,29 +28,36 @@
   .bannerwrap {
     position: relative;
     width: 100%; height: 100%;
+    display: flex; flex-direction: column;
     background: #000000;
     border-radius: 18px;
     box-shadow: 0 10px 28px rgba(0,0,0,0.45);
     overflow: hidden;
   }
+  .artzone { position: relative; height: 96px; }
+  .slide.nochip .artzone { height: 124px; }
   .slide img.banner {
     width: 100%;
     height: 100%;
     object-fit: contain;
     display: block;
   }
+  .chiprow {
+    height: 28px;
+    display: flex; align-items: center;
+    padding-left: 14px;
+  }
   .qrcover {
     position: absolute;
-    left: 524px; top: 7px;
-    width: 110px; height: 110px;
+    left: 478px; top: 6px;
+    width: 88px; height: 88px;
     background: #ffffff;
     border-radius: 6px;
     padding: 4px;
     box-sizing: border-box;
   }
   .chip {
-    position: absolute;
-    left: 14px; bottom: 10px;
+    display: inline-block;
     background: rgba(5, 5, 10, 0.92);
     color: #ffffff;
     font-size: 13px; font-weight: 900;
