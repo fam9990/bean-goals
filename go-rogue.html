@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Rogue Energy - AJEA BEAN</title>
+<style>
+  body { background: #0d1017; color: #ffffff; font-family: Arial, Helvetica, sans-serif; text-align: center; padding-top: 20vh; }
+  a { color: #ffd23e; }
+</style>
+</head>
+<body>
+<p>Taking you to Rogue Energy...</p>
+<p><a href="https://rogueenergy.com/pcpctczy">Tap here if it does not move</a></p>
+<script>
+  var target = 'https://rogueenergy.com/pcpctczy';
+  var moved = false;
+  function go() {
+    if (moved) return;
+    moved = true;
+    window.location.replace(target);
+  }
+  fetch('https://abacus.jasoncameron.dev/hit/ajeabean-rogue/clicks')
+    .then(function () { go(); })
+    .catch(function () { go(); });
+  setTimeout(go, 900);
+</script>
+</body>
+</html>
