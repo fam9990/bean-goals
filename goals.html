@@ -222,6 +222,7 @@
           </div>
         </div>
 
+
         <div class="card slide" data-platform="kick">
           <div class="tile bg-kick"><span class="kick-k">K</span></div>
           <div class="slide-main">
@@ -240,6 +241,18 @@
             <div class="slide-label">YOUTUBE WATCH HOURS</div>
             <div class="slide-count" data-count></div>
             <div class="track"><div class="fill bg-watch" data-fill></div></div>
+            <div class="slide-sub" data-sub></div>
+          </div>
+        </div>
+
+        <div class="card slide" data-platform="twitchsubs">
+          <div class="tile bg-twitch">
+            <svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2h15v8l-4 4h-4l-3 3v-3H5z" fill="#ffffff"/><rect x="10.4" y="5.4" width="1.9" height="4.6" fill="#9146ff"/><rect x="15" y="5.4" width="1.9" height="4.6" fill="#9146ff"/></svg>
+          </div>
+          <div class="slide-main">
+            <div class="slide-label">TWITCH SUB GOAL</div>
+            <div class="slide-count" data-count></div>
+            <div class="track"><div class="fill bg-twitch" data-fill></div></div>
             <div class="slide-sub" data-sub></div>
           </div>
         </div>
@@ -266,6 +279,8 @@
         kickGoal: 25,
         twitch: 326,
         twitchGoal: 350,
+        twitchSubs: 0,
+        twitchSubsGoal: 5,
         watch: 1819,
         watchGoal: 4000,
         lastFollower: ""
@@ -275,6 +290,7 @@
         youtube: { countKey: "ytSubs", goalKey: "ytSubsGoal", name: "YOUTUBE", color: "#ff2e2e", popText: "NEW SUB!" },
         kick:    { countKey: "kick",   goalKey: "kickGoal",   name: "KICK",    color: "#53fc18", popText: "NEW FOLLOWER!" },
         twitch:  { countKey: "twitch", goalKey: "twitchGoal", name: "TWITCH",  color: "#a76aff", popText: "NEW FOLLOWER!" },
+        twitchsubs: { countKey: "twitchSubs", goalKey: "twitchSubsGoal", name: "TWITCH", color: "#a76aff", popText: "NEW SUB!" },
         watch:   { countKey: "watch",  goalKey: "watchGoal",  name: "YOUTUBE", color: "#ffaa00", popText: "NEW WATCH HOURS!" }
       };
 
@@ -282,6 +298,7 @@
         ytSubs: CONFIG.ytSubs,
         kick: CONFIG.kick,
         twitch: CONFIG.twitch,
+        twitchSubs: CONFIG.twitchSubs,
         watch: CONFIG.watch
       };
 
@@ -426,11 +443,31 @@
           });
       }
 
+      /* ---------- Live Twitch paid sub count (every 60 seconds) ----------
+         Needs a one-time decapi sign-in for ajea_bean. Until then the
+         CONFIG number above stays on screen. */
+      function checkTwitchSubs() {
+        fetch("https://decapi.me/twitch/subcount/ajea_bean")
+          .then(function (res) {
+            if (!res.ok) throw new Error("Twitch subs " + res.status);
+            return res.text();
+          })
+          .then(function (txt) {
+            var n = parseInt(txt, 10);
+            if (!isNaN(n) && String(n) === txt.trim()) setCount("twitchsubs", n);
+          })
+          .catch(function () {
+            /* Not signed in / fetch failed — CONFIG numbers stay. */
+          });
+      }
+
       renderAll();
       checkKick();
       setInterval(checkKick, 60000);
       checkTwitch();
       setInterval(checkTwitch, 60000);
+      checkTwitchSubs();
+      setInterval(checkTwitchSubs, 60000);
     </script>
   </body>
 </html>
