@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <link rel="icon" href="data:," />
+    <title>Twitch Subs Overlay</title>
+    <style>
+      * { box-sizing: border-box; }
+      html, body {
+        margin: 0;
+        padding: 0;
+        background: transparent;
+        overflow: hidden;
+      }
+      body {
+        font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      .widget {
+        position: fixed;
+        top: 12px;
+        left: 14px;
+        width: min(660px, calc(100vw - 28px));
+      }
+      .card {
+        background: #0d1017;
+        border-radius: 18px;
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+        height: 124px;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 14px 20px;
+      }
+      .tile {
+        flex: 0 0 auto;
+        width: 64px;
+        height: 64px;
+        border-radius: 14px;
+        background: #9146ff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .tile svg { display: block; }
+      .main { flex: 1 1 auto; min-width: 0; }
+      .label {
+        color: #aeb8c4;
+        font-size: 16px;
+        font-weight: 800;
+        letter-spacing: 1.5px;
+        white-space: nowrap;
+      }
+      .count {
+        color: #ffffff;
+        font-size: 42px;
+        font-weight: 900;
+        line-height: 1.1;
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+      }
+      .sub {
+        margin-top: 7px;
+        color: #d5dce4;
+        font-size: 17px;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+      @media (max-width: 640px) {
+        .card { height: 96px; padding: 12px 14px; gap: 12px; }
+        .tile { width: 48px; height: 48px; border-radius: 11px; }
+        .label { font-size: 11px; }
+        .count { font-size: 26px; }
+        .sub { font-size: 11px; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="widget">
+      <div class="card">
+        <div class="tile">
+          <svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2h15v8l-4 4h-4l-3 3v-3H5z" fill="#ffffff"/><rect x="10.4" y="5.4" width="1.9" height="4.6" fill="#9146ff"/><rect x="15" y="5.4" width="1.9" height="4.6" fill="#9146ff"/></svg>
+        </div>
+        <div class="main">
+          <div class="label">TWITCH PAID SUBS</div>
+          <div class="count" id="count">5</div>
+          <div class="sub">thank you for the support</div>
+        </div>
+      </div>
+    </div>
+    <script>
+      /* Current paid sub count. Edit this number to update.
+         If decapi is ever signed in for ajea_bean, the live
+         count takes over on its own. */
+      var SUBS = 5;
+      var el = document.getElementById("count");
+      el.textContent = SUBS.toLocaleString("en-US");
+
+      function checkSubs() {
+        fetch("https://decapi.me/twitch/subcount/ajea_bean")
+          .then(function (res) {
+            if (!res.ok) throw new Error("Twitch subs " + res.status);
+            return res.text();
+          })
+          .then(function (txt) {
+            var n = parseInt(txt, 10);
+            if (!isNaN(n) && String(n) === txt.trim()) {
+              el.textContent = n.toLocaleString("en-US");
+            }
+          })
+          .catch(function () {
+            /* Not signed in / fetch failed — number above stays. */
+          });
+      }
+      checkSubs();
+      setInterval(checkSubs, 60000);
+    </script>
+  </body>
+</html>
